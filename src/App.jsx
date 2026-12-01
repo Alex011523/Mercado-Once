@@ -20,6 +20,22 @@ export default function App() {
     const guardado = localStorage.getItem('comercioMercadoOnce');
     return guardado ? JSON.parse(guardado) : null;
   });
+  const [usuarioActual, setUsuarioActual] = useState(() => {
+    const guardado = localStorage.getItem('usuarioMercadoOnce');
+    return guardado ? JSON.parse(guardado) : null;
+  });
+  const [modoAcceso, setModoAcceso] = useState('login'); // 'login' | 'registro'
+  const [rolAcceso, setRolAcceso] = useState('comerciante'); // 'cliente' | 'comerciante'
+  const [emailLoginCliente, setEmailLoginCliente] = useState('');
+
+  const handleCerrarSesion = () => {
+    localStorage.removeItem('comercioMercadoOnce');
+    localStorage.removeItem('usuarioMercadoOnce');
+    setComercioActivo(null);
+    setUsuarioActual(null);
+    setModoAcceso('login');
+    alert('Sesión cerrada.');
+  };
   
   // Estados para la sección de Mensajería
   const [emisorId, setEmisorId] = useState('1');
@@ -476,53 +492,257 @@ const handleSubmitProducto = async (e) => {
           </div>
         )}
 
-        {/* VISTA: Iniciar Sesión de Comerciante */}
-        {tipoCuenta === 'iniciar_sesion' && !comercioActivo && (
+ {/* VISTA: Acceso Unificado */}
+        {tipoCuenta === 'iniciar_sesion' && (
           <div style={{ backgroundColor: '#0B1320', padding: '20px', borderRadius: '12px', border: '1px solid #1E293B' }}>
-            <h3 style={{ margin: '0 0 16px 0', textAlign: 'center', color: '#D49B6A' }}>Iniciar Sesión / Comerciante</h3>
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              const cuitIngresado = e.target.cuitLogin.value.trim();
-              
-              const datoGuardado = JSON.parse(localStorage.getItem('comerciosMercadoOnce'));
-              let comercioEncontrado = null;
+            <h3 style={{ margin: '0 0 14px 0', textAlign: 'center', color: '#D49B6A' }}>
+              Acceso a Mercado Once
+            </h3>
 
-              if (Array.isArray(datoGuardado)) {
-                comercioEncontrado = datoGuardado.find(c => c.cuit === cuitIngresado);
-              } else if (datoGuardado && datoGuardado.cuit === cuitIngresado) {
-                comercioEncontrado = datoGuardado;
-              }
+            {(comercioActivo || usuarioActual) ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div style={{ backgroundColor: '#090F20', padding: '14px', borderRadius: '8px', border: '1px solid #334155' }}>
+                  <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#94A3B8' }}>Sesión activa:</p>
+                  <p style={{ margin: 0, fontSize: '15px', fontWeight: 'bold', color: '#FDE08D' }}>
+                    {comercioActivo
+                      ? 'Comercio: ' + comercioActivo.nombre + (comercioActivo.cuit ? ' (' + comercioActivo.cuit + ')' : '')
+                      : 'Cliente: ' + (usuarioActual?.name || usuarioActual?.email)}
+                  </p>
+                </div>
 
-              if (comercioEncontrado) {
-                setComercioActivo(comercioEncontrado);
-                localStorage.setItem('comercioMercadoOnce', JSON.stringify(comercioEncontrado));
-                alert(`¡Bienvenido de nuevo, ${comercioEncontrado.nombre}!`);
-                setTipoCuenta('cargar_producto');
-              } else {
-                alert('No se encontró ningún comercio registrado con ese CUIT. Verifica los datos o regístrate.');
-              }
-            }} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <input 
-                type="text" 
-                name="cuitLogin" 
-                placeholder="CUIT / Identificación Comercial" 
-                required 
-                style={{ padding: '10px', borderRadius: '8px', border: '1px solid #1E293B', background: '#090F20', color: '#FFF' }}
-              />
-              <button 
-                type="submit" 
-                style={{ backgroundColor: '#D49B6A', color: '#090F20', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}
-              >
-                Entrar al Panel
-              </button>
-            </form>
-          </div>
-        )}
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  {comercioActivo && (
+                    <button
+                      type="button"
+                      onClick={() => setTipoCuenta('cargar_producto')}
+                      style={{
+                        flex: 1,
+                        backgroundColor: '#D49B6A',
+                        color: '#090F20',
+                        border: 'none',
+                        padding: '12px',
+                        borderRadius: '8px',
+                        fontWeight: 'bold',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      ➕ Cargar Producto
+                    </button>
+                  )}
 
-        {/* VISTA: Estado de Membresía y Planes del Comerciante */}
-        {tipoCuenta === 'iniciar_sesion' && comercioActivo && (
-          <div style={{ padding: '0', maxWidth: '800px', margin: '0 auto' }}>
-            <MembresiaPlanes comerciante={comercioActivo} />
+                  <button
+                    type="button"
+                    onClick={handleCerrarSesion}
+                    style={{
+                      flex: 1,
+                      backgroundColor: '#7F1D1D',
+                      color: '#FFF',
+                      border: 'none',
+                      padding: '12px',
+                      borderRadius: '8px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Cerrar sesión
+                  </button>
+                </div>
+
+                {comercioActivo && (
+                  <div style={{ marginTop: '6px' }}>
+                    <MembresiaPlanes comerciante={comercioActivo} />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setModoAcceso('login')}
+                    style={{
+                      flex: 1,
+                      padding: '10px',
+                      borderRadius: '8px',
+                      border: '1px solid #D4AF37',
+                      backgroundColor: modoAcceso === 'login' ? '#D49B6A' : '#090F20',
+                      color: modoAcceso === 'login' ? '#090F20' : '#F3F4F6',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                      fontSize: '13px'
+                    }}
+                  >
+                    Iniciar sesión
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModoAcceso('registro')}
+                    style={{
+                      flex: 1,
+                      padding: '10px',
+                      borderRadius: '8px',
+                      border: '1px solid #D4AF37',
+                      backgroundColor: modoAcceso === 'registro' ? '#D49B6A' : '#090F20',
+                      color: modoAcceso === 'registro' ? '#090F20' : '#F3F4F6',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                      fontSize: '13px'
+                    }}
+                  >
+                    Registrarse
+                  </button>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setRolAcceso('cliente')}
+                    style={{
+                      flex: 1,
+                      padding: '9px',
+                      borderRadius: '8px',
+                      border: '1px solid #334155',
+                      backgroundColor: rolAcceso === 'cliente' ? '#1E293B' : '#090F20',
+                      color: rolAcceso === 'cliente' ? '#FDE08D' : '#94A3B8',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                      fontSize: '12px'
+                    }}
+                  >
+                    👤 Cuenta Cliente
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRolAcceso('comerciante')}
+                    style={{
+                      flex: 1,
+                      padding: '9px',
+                      borderRadius: '8px',
+                      border: '1px solid #334155',
+                      backgroundColor: rolAcceso === 'comerciante' ? '#1E293B' : '#090F20',
+                      color: rolAcceso === 'comerciante' ? '#FDE08D' : '#94A3B8',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                      fontSize: '12px'
+                    }}
+                  >
+                    🏪 Cuenta Comerciante
+                  </button>
+                </div>
+
+                {modoAcceso === 'login' && rolAcceso === 'comerciante' && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const cuitIngresado = e.target.cuitLogin.value.trim();
+                      const datoGuardado = JSON.parse(localStorage.getItem('comerciosMercadoOnce'));
+                      let comercioEncontrado = null;
+
+                      if (Array.isArray(datoGuardado)) {
+                        comercioEncontrado = datoGuardado.find((c) => c.cuit === cuitIngresado);
+                      } else if (datoGuardado && datoGuardado.cuit === cuitIngresado) {
+                        comercioEncontrado = datoGuardado;
+                      } else if (comercioActivo && comercioActivo.cuit === cuitIngresado) {
+                        comercioEncontrado = comercioActivo;
+                      }
+
+                      if (comercioEncontrado) {
+                        setComercioActivo(comercioEncontrado);
+                        localStorage.setItem('comercioMercadoOnce', JSON.stringify(comercioEncontrado));
+                        alert('¡Bienvenido de nuevo, ' + comercioEncontrado.nombre + '!');
+                        setTipoCuenta('cargar_producto');
+                      } else {
+                        alert('No se encontró ningún comercio registrado con ese CUIT. Verifica los datos o regístrate.');
+                      }
+                    }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+                  >
+                    <input
+                      type="text"
+                      name="cuitLogin"
+                      placeholder="CUIT / Identificación Comercial"
+                      required
+                      style={{ padding: '10px', borderRadius: '8px', border: '1px solid #1E293B', background: '#090F20', color: '#FFF' }}
+                    />
+                    <button
+                      type="submit"
+                      style={{ backgroundColor: '#D49B6A', color: '#090F20', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}
+                    >
+                      Entrar como Comerciante
+                    </button>
+                  </form>
+                )}
+
+                {modoAcceso === 'login' && rolAcceso === 'cliente' && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const emailLimpio = emailLoginCliente.trim().toLowerCase();
+                      if (!emailLimpio) return;
+
+                      try {
+                        const resp = await fetch(API_BASE_URL + '/users', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ email: emailLimpio, role: 'CLIENTE' })
+                        });
+                        const data = await resp.json();
+                        if (resp.ok) {
+                          const userObj = data.user || data.data || { email: emailLimpio, role: 'CLIENTE' };
+                          setUsuarioActual(userObj);
+                          localStorage.setItem('usuarioMercadoOnce', JSON.stringify(userObj));
+                          alert('¡Bienvenido, ' + (userObj.name || userObj.email) + '!');
+                          setTipoCuenta('comprador');
+                        } else {
+                          alert(data.error || 'No se pudo iniciar sesión como cliente.');
+                        }
+                      } catch (error) {
+                        alert('Error de conexión: ' + error.message);
+                      }
+                    }}
+                    style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+                  >
+                    <input
+                      type="email"
+                      value={emailLoginCliente}
+                      onChange={(e) => setEmailLoginCliente(e.target.value)}
+                      placeholder="Correo electrónico del cliente"
+                      required
+                      style={{ padding: '10px', borderRadius: '8px', border: '1px solid #334155', backgroundColor: '#090F20', color: '#FFF' }}
+                    />
+                    <button
+                      type="submit"
+                      style={{ backgroundColor: '#D49B6A', color: '#090F20', border: 'none', padding: '12px', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}
+                    >
+                      Entrar como Cliente
+                    </button>
+                  </form>
+                )}
+
+                {modoAcceso === 'registro' && rolAcceso === 'cliente' && (
+                  <form onSubmit={handleSubmitCliente} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <input type="text" name="nombre" placeholder="Nombre completo" required style={{ padding: '10px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: '#090F20', color: 'white' }} />
+                    <input type="email" name="email" placeholder="Correo electrónico" required style={{ padding: '10px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: '#090F20', color: 'white' }} />
+                    <input type="password" name="password" placeholder="Contraseña" required style={{ padding: '10px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: '#090F20', color: 'white' }} />
+                    <button type="submit" style={{ backgroundColor: '#D49B6A', color: '#090F20', border: 'none', padding: '12px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', marginTop: '6px' }}>
+                      Registrarse como Cliente
+                    </button>
+                  </form>
+                )}
+
+                {modoAcceso === 'registro' && rolAcceso === 'comerciante' && (
+                  <form onSubmit={handleSubmitComerciante} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <input type="text" name="nombre" placeholder="Nombre del Local / Comercio" required style={{ padding: '10px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: '#090F20', color: 'white' }} />
+                    <input type="text" name="direccion" placeholder="Dirección en Once (ej: Paso 210)" required style={{ padding: '10px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: '#090F20', color: 'white' }} />
+                    <input type="text" name="whatsapp" placeholder="WhatsApp de contacto" required style={{ padding: '10px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: '#090F20', color: 'white' }} />
+                    <input type="text" name="cuit" placeholder="CUIT / Identificación Comercial" required style={{ padding: '10px', borderRadius: '6px', border: '1px solid #334155', backgroundColor: '#090F20', color: 'white' }} />
+                    <button type="submit" style={{ backgroundColor: '#D49B6A', color: '#090F20', border: 'none', padding: '12px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', marginTop: '6px' }}>
+                      Registrar Comercio y Cargar Productos
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -902,7 +1122,7 @@ const handleSubmitProducto = async (e) => {
           style={{ background: 'none', border: 'none', color: tipoCuenta === 'iniciar_sesion' ? '#FDE08D' : '#94A3B8', fontSize: '11px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}
         >
           <span style={{ fontSize: '18px' }}>👤</span>
-          <span style={{ fontWeight: '500' }}>Acceso</span>
+        <span style={{ fontWeight: '500' }}>{(comercioActivo || usuarioActual) ? 'Panel' : 'Acceso'}</span>
         </button>
 
       </nav>
