@@ -105,7 +105,7 @@ const productosFiltrados = baseProductos
 
     const cargarProductos = async () => {
     try {
-      const respuesta = await fetch(${API_BASE_URL}/productos);
+      const respuesta = await fetch(`${API_BASE_URL}/productos`);
       const resultado = await respuesta.json();
       if (respuesta.ok) {
         const lista = Array.isArray(resultado) ? resultado : (resultado.productos || resultado.data || []);
