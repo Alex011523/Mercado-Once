@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import MembresiaPlanes from './MembresiaPlanes';
 import HomeMercado from './HomeMercado';
 
-const API_BASE_URL = 'https://mercado-once-backend-1.onrender.com/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://mercado-once-backend-1.onrender.com/api';
 
 export default function App() {
   const [tipoCuenta, setTipoCuenta] = useState('comprador');
@@ -42,6 +42,7 @@ export default function App() {
   const [receptorId, setReceptorId] = useState('2');
   const [mensajes, setMensajes] = useState([]);
   const [textoMensaje, setTextoMensaje] = useState('');
+  const [productosBackend, setProductosBackend] = useState([]);
 
   // Categorías comerciales de Once
   const categoriasOnce = [
@@ -90,7 +91,8 @@ export default function App() {
   };
 
   // Filtrado y ordenamiento dinámico de productos
-  const productosFiltrados = productosEjemplo
+  const baseProductos = productos.length > 0 ? productos : productosEjemplo;
+const productosFiltrados = baseProductos
     .filter((prod) => {
       const coincideCategoria = categoriaSeleccionada === 'Todos' || prod.categoria === categoriaSeleccionada;
       const coincideBusqueda = prod.nombre.toLowerCase().includes(busqueda.toLowerCase()) || 
@@ -100,6 +102,25 @@ export default function App() {
     .sort((a, b) => {
       return ordenPrecio === 'menor' ? a.precio - b.precio : b.precio - a.precio;
     });
+
+    const cargarProductos = async () => {
+    try {
+      const respuesta = await fetch(${API_BASE_URL}/productos);
+      const resultado = await respuesta.json();
+      if (respuesta.ok) {
+        const lista = Array.isArray(resultado) ? resultado : (resultado.productos || resultado.data || []);
+        setProductos(lista);
+      } else {
+        setProductos([]);
+      }
+    } catch (error) {
+      console.error('Error al cargar productos:', error);
+    }
+  };
+
+  useEffect(() => {
+    cargarProductos();
+  }, []);
 
   // Función para obtener los mensajes entre dos usuarios (GET)
   const cargarMensajes = async () => {
@@ -280,6 +301,11 @@ const handleSubmitProducto = async (e) => {
       formData.append('imagen', imagenProducto);
     }
 
+    const comercianteActualId = usuario?.id || usuarioComerciante?.id || '';
+    if (comercianteActualId && !formData.get('comercianteId')) {
+      formData.append('comercianteId', comercianteActualId);
+    }
+
     setGuardandoProducto(true);
 
     try {
@@ -294,6 +320,7 @@ const handleSubmitProducto = async (e) => {
         alert('¡Producto guardado con éxito!');
         formElement.reset();
         setImagenProducto('');
+        cargarProductos();
       } else {
         alert(`Error del servidor: ${resultado.error || 'No se pudo guardar'}`);
       }
