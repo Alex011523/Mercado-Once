@@ -42,6 +42,7 @@ export default function App() {
   const [receptorId, setReceptorId] = useState('2');
   const [mensajes, setMensajes] = useState([]);
   const [textoMensaje, setTextoMensaje] = useState('');
+  const [productos, setProductos] = useState([]);
   const [productosBackend, setProductosBackend] = useState([]);
 
   // Categorías comerciales de Once
