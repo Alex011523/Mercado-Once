@@ -917,59 +917,6 @@ const handleSubmitProducto = async (e) => {
           </div>
         )}
 
-        {/* Barra de Navegación Inferior Estilo App Móvil (Para alternar secciones limpiamente) */}
-        <nav style={{
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          backgroundColor: '#0B1320',
-          borderTop: '1px solid #1E293B',
-          display: 'flex',
-          justifyContent: 'space-around',
-          padding: '10px 0',
-          zIndex: 900
-        }}>
-          <button 
-            onClick={() => { setTipoCuenta('comprador'); setProductoSeleccionado(null); }}
-            style={{ background: 'none', border: 'none', color: tipoCuenta === 'comprador' ? '#D49B6A' : '#94A3B8', fontSize: '11px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}
-          >
-            <span>🏠</span>
-            <span>Inicio</span>
-          </button>
-          
-          <button 
-            onClick={() => { setTipoCuenta('registro_cliente'); setProductoSeleccionado(null); }}
-            style={{ background: 'none', border: 'none', color: tipoCuenta === 'registro_cliente' ? '#D49B6A' : '#94A3B8', fontSize: '11px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}
-          >
-            <span>👤</span>
-            <span>Cliente</span>
-          </button>
-
-          <button 
-            onClick={() => { setTipoCuenta('comerciante'); setProductoSeleccionado(null); }}
-            style={{ background: 'none', border: 'none', color: tipoCuenta === 'comerciante' ? '#D49B6A' : '#94A3B8', fontSize: '11px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}
-          >
-            <span>🏪</span>
-            <span>Local</span>
-          </button>
-
-          <button 
-            onClick={() => { setTipoCuenta('iniciar_sesion'); setProductoSeleccionado(null); }}
-            style={{ background: 'none', border: 'none', color: tipoCuenta === 'iniciar_sesion' ? '#D49B6A' : '#94A3B8', fontSize: '11px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}
-          >
-            <span>🔑</span>
-            <span>{comercioActivo ? 'Panel' : 'Acceso'}</span>
-          </button>
-
-          <button 
-            onClick={() => { setTipoCuenta('mensajes'); setProductoSeleccionado(null); }}
-            style={{ background: 'none', border: 'none', color: tipoCuenta === 'mensajes' ? '#D49B6A' : '#94A3B8', fontSize: '11px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}
-          >
-            <span>💬</span>
-            <span>Chat</span>
-          </button>
-        </nav>
 
         {/* Botón flotante para generar el QR */}
         <button 
