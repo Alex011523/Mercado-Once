@@ -43,7 +43,6 @@ export default function App() {
   const [mensajes, setMensajes] = useState([]);
   const [textoMensaje, setTextoMensaje] = useState('');
   const [productos, setProductos] = useState([]);
-  const [productosBackend, setProductosBackend] = useState([]);
 
   // Categorías comerciales de Once
   const categoriasOnce = [
