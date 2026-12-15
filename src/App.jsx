@@ -109,7 +109,13 @@ const productosFiltrados = baseProductos
       const respuesta = await fetch(`${API_BASE_URL}/productos`);
       const resultado = await respuesta.json();
       if (respuesta.ok) {
-        const lista = Array.isArray(resultado) ? resultado : (resultado.productos || resultado.data || []);
+       const cruda = Array.isArray(resultado) ? resultado : (resultado.productos || resultado.data || []);
+        const lista = cruda.map((p) => ({
+          ...p,
+          precio: Number(p.precio || 0),
+          comercio: p.comerciante?.nombre || p.comercio || 'Comercio',
+          direccion: p.comerciante?.direccion || p.direccion || '',
+        }));
         setProductos(lista);
       } else {
         setProductos([]);
@@ -302,12 +308,12 @@ const handleSubmitProducto = async (e) => {
       formData.append('imagen', imagenProducto);
     }
 
-    const comercianteActualId = usuario?.id || usuarioComerciante?.id || '';
+  const comercianteActualId = comercioActivo?.id || '';
     if (comercianteActualId && !formData.get('comercianteId')) {
-      formData.append('comercianteId', comercianteActualId);
+      formData.append('comercianteId', String(comercianteActualId));
     }
 
-    setGuardandoProducto(true);
+     setGuardandoProducto(true);
 
     try {
       const respuesta = await fetch(`${API_BASE_URL}/productos`, {
