@@ -665,29 +665,31 @@ const handleSubmitProducto = async (e) => {
 
                 {modoAcceso === 'login' && rolAcceso === 'comerciante' && (
                   <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const cuitIngresado = e.target.cuitLogin.value.trim();
-                      const datoGuardado = JSON.parse(localStorage.getItem('comerciosMercadoOnce'));
-                      let comercioEncontrado = null;
+                   onSubmit={async (e) => {
+  e.preventDefault();
+  const cuitIngresado = e.target.cuitLogin.value.trim();
+  if (!cuitIngresado) return;
 
-                      if (Array.isArray(datoGuardado)) {
-                        comercioEncontrado = datoGuardado.find((c) => c.cuit === cuitIngresado);
-                      } else if (datoGuardado && datoGuardado.cuit === cuitIngresado) {
-                        comercioEncontrado = datoGuardado;
-                      } else if (comercioActivo && comercioActivo.cuit === cuitIngresado) {
-                        comercioEncontrado = comercioActivo;
-                      }
+  try {
+    const resp = await fetch(${API_BASE_URL}/comerciantes?cuit=${encodeURIComponent(cuitIngresado)});
+    const data = await resp.json();
+    const lista = Array.isArray(data) ? data : (data.comerciantes || data.data || []);
+    const comercioEncontrado = Array.isArray(lista)
+      ? lista.find((c) => String(c.cuit) === String(cuitIngresado))
+      : lista;
 
-                      if (comercioEncontrado) {
-                        setComercioActivo(comercioEncontrado);
-                        localStorage.setItem('comercioMercadoOnce', JSON.stringify(comercioEncontrado));
-                        alert('¡Bienvenido de nuevo, ' + comercioEncontrado.nombre + '!');
-                        setTipoCuenta('cargar_producto');
-                      } else {
-                        alert('No se encontró ningún comercio registrado con ese CUIT. Verifica los datos o regístrate.');
-                      }
-                    }}
+    if (comercioEncontrado) {
+      setComercioActivo(comercioEncontrado);
+      localStorage.setItem('comercioMercadoOnce', JSON.stringify(comercioEncontrado));
+      alert('¡Bienvenido de nuevo, ' + comercioEncontrado.nombre + '!');
+      setTipoCuenta('cargar_producto');
+    } else {
+      alert('No se encontró ningún comercio registrado con ese CUIT. Verifica los datos o regístrate.');
+    }
+  } catch (error) {
+    alert('Error de conexión: ' + error.message);
+  }
+}}
                     style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
                   >
                     <input
