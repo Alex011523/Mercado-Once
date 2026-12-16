@@ -671,7 +671,7 @@ const handleSubmitProducto = async (e) => {
   if (!cuitIngresado) return;
 
   try {
-    const resp = await fetch(${API_BASE_URL}/comerciantes?cuit=${encodeURIComponent(cuitIngresado)});
+    const resp = await fetch(`${API_BASE_URL}/comerciantes?cuit=${encodeURIComponent(cuitIngresado)}`);
     const data = await resp.json();
     const lista = Array.isArray(data) ? data : (data.comerciantes || data.data || []);
     const comercioEncontrado = Array.isArray(lista)
