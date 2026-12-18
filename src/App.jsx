@@ -14,7 +14,14 @@ export default function App() {
   const [carrito, setCarrito] = useState([]);
   const [imagenProducto, setImagenProducto] = useState('');
   const [guardandoProducto, setGuardandoProducto] = useState(false);
-  const [favoritos, setFavoritos] = useState([]);
+  const [favoritos, setFavoritos] = useState(() => {
+  try {
+    const guardado = localStorage.getItem('favoritosMercadoOnce');
+    return guardado ? JSON.parse(guardado) : [];
+  } catch {
+    return [];
+  }
+});
   const [mostrarQR, setMostrarQR] = useState(false);
   const [comercioActivo, setComercioActivo] = useState(() => {
     const guardado = localStorage.getItem('comercioMercadoOnce');
@@ -127,6 +134,14 @@ const productosFiltrados = baseProductos
   useEffect(() => {
     cargarProductos();
   }, []);
+
+  useEffect(() => {
+  try {
+    localStorage.setItem('favoritosMercadoOnce', JSON.stringify(favoritos));
+  } catch {
+    // ignorar error de storage
+  }
+}, [favoritos]);
 
   // Función para obtener los mensajes entre dos usuarios (GET)
   const cargarMensajes = async () => {
