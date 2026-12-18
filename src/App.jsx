@@ -433,7 +433,9 @@ const handleSubmitProducto = async (e) => {
           <div>
             <HomeMercado 
               productos={productosFiltrados} 
-              onSelectProducto={(prod) => setProductoSeleccionado(prod)} 
+              onSelectProducto={(prod) => setProductoSeleccionado(prod)}
+              favoritos={favoritos}
+            toggleFavorito={toggleFavorito}
             />
             
             {/* Selector de orden de precio */}
@@ -908,10 +910,25 @@ const handleSubmitProducto = async (e) => {
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '10px' }}>
                 {favoritos.map((prod) => (
-                  <div key={prod.id} style={{ backgroundColor: '#090F20', padding: '10px', borderRadius: '8px', border: '1px solid #1E293B' }}>
-                    <p style={{ margin: '0 0 4px 0', fontSize: '12px', fontWeight: 'bold' }}>{prod.nombre}</p>
-                    <p style={{ margin: 0, color: '#D49B6A', fontSize: '12px' }}>${prod.precio.toLocaleString('es-AR')}</p>
-                  </div>
+                  <div key={prod.id} style={{ backgroundColor: '#090F20', padding: '10px', borderRadius: '8px' }}>
+  <img
+    src={prod.imagen || '/placeholder.png'}
+    alt={prod.nombre}
+    style={{ width: '100%', height: '110px', objectFit: 'cover', borderRadius: '6px', marginBottom: '6px' }}
+    onError={(e) => {
+      e.currentTarget.src = '/placeholder.png';
+    }}
+  />
+  <p style={{ margin: '0 0 4px 0', fontSize: '12px', fontWeight: 'bold' }}>{prod.nombre}</p>
+  <p style={{ margin: '0 0 8px 0', color: '#D49B6A', fontSize: '12px' }}>${prod.precio}</p>
+  <button
+    type="button"
+    onClick={(e) => toggleFavorito(prod, e)}
+    style={{ width: '100%', padding: '6px', borderRadius: '6px', border: 'none', cursor: 'pointer' }}
+  >
+    Quitar
+  </button>
+</div>
                 ))}
               </div>
             )}

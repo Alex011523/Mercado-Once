@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-export default function HomeMercado({ productos = [], onSelectProducto }) {
+export default function HomeMercado({ productos = [], onSelectProducto, favoritos = [], toggleFavorito }) {
   const [busqueda, setBusqueda] = useState('');
   const [indiceCarrusel, setIndiceCarrusel] = useState(0);
   const [seccionActiva, setSeccionActiva] = useState('home');
@@ -63,9 +63,42 @@ export default function HomeMercado({ productos = [], onSelectProducto }) {
                   boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
                   display: 'flex',
                   flexDirection: 'column',
-                  justifyContent: 'space-between'
+                  justifyContent: 'space-between',
+                  position: 'relative'
                 }}
               >
+{(() => {
+  const esFavorito = favoritos.some((f) => f.id === prod.id);
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        toggleFavorito && toggleFavorito(prod, e);
+      }}
+      aria-label={esFavorito ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+      style={{
+        position: 'absolute',
+        top: '8px',
+        right: '8px',
+        background: 'rgba(8, 19, 32, 0.85)',
+        border: '1px solid #D49B6A',
+        borderRadius: '999px',
+        width: '32px',
+        height: '32px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: 'pointer',
+        fontSize: '16px',
+        color: esFavorito ? '#FF4D6D' : '#E2E8F0',
+      }}
+    >
+      {esFavorito ? '♥️' : '♡'}
+    </button>
+  );
+})()}
+
                 {prod.imagen && (
                   <img
                     src={prod.imagen}
